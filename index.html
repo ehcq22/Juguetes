@@ -11,29 +11,54 @@
   header { padding:24px 16px 8px; text-align:center; }
   header h1 { margin:0; font-size:1.8rem; color:var(--accent); }
   header p { margin:6px 0 0; color:var(--muted); }
-  .toolbar { max-width:1000px; margin:16px auto; padding:0 16px; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 16px; }
+
+  /* Promociones generales */
+  #promos { margin:12px auto 0; }
+  #promos .aviso { background:#fff3c4; border:1px solid #f2d36b; color:#6b4e00; padding:10px 14px; border-radius:10px; font-weight:600; margin-bottom:8px; text-align:center; }
+
+  .toolbar { margin:16px auto; }
   .toolbar input { width:100%; padding:12px 14px; font-size:1rem; border:1px solid #ddd; border-radius:10px; }
-  #grid { max-width:1000px; margin:0 auto; padding:0 16px 40px; display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); }
+
+  /* Categorías */
+  #titulo-home { text-align:center; margin:8px 0 14px; font-size:1.2rem; }
+  #categorias { display:grid; gap:14px; grid-template-columns:repeat(2,1fr); padding-bottom:40px; }
+  @media (min-width:700px) { #categorias { grid-template-columns:repeat(4,1fr); } }
+  .tile { background:var(--card); border-radius:14px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.08); text-decoration:none; color:var(--ink); display:flex; flex-direction:column; transition:transform .15s; }
+  .tile:hover { transform:translateY(-3px); }
+  .tile img, .tile .emoji { width:100%; aspect-ratio:1/1; object-fit:cover; background:#f0e6dc; }
+  .tile .emoji { display:flex; align-items:center; justify-content:center; font-size:3.5rem; }
+  .tile span { padding:12px 8px; text-align:center; font-weight:700; font-size:1.05rem; }
+
+  /* Barra de categoría seleccionada */
+  #barra { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  #barra a { background:var(--accent); color:#fff; text-decoration:none; padding:8px 14px; border-radius:10px; font-weight:600; }
+  #barra h2 { margin:0; font-size:1.3rem; }
+
+  /* Productos */
+  #grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); padding-bottom:40px; }
   .card { background:var(--card); border-radius:14px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.08); display:flex; flex-direction:column; }
-  .card img { width:100%; height:160px; object-fit:cover; background:#f0e6dc; }
+  .card img { width:100%; height:160px; object-fit:cover; background:#f0e6dc; cursor:zoom-in; }
   .noimg { height:160px; display:flex; align-items:center; justify-content:center; font-size:3rem; background:#f0e6dc; }
   .body { padding:14px; display:flex; flex-direction:column; gap:8px; }
   .name { font-weight:600; font-size:1.05rem; }
   .price { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .promo { background:#fff3c4; color:#8a5a00; font-weight:700; font-size:.9rem; padding:6px 10px; border-radius:8px; }
   .stock { font-size:.85rem; font-weight:600; }
   .ok { color:var(--ok); } .low { color:var(--warn); } .out { color:var(--bad); }
   .card.agotado { opacity:.6; }
   .wa { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:4px; padding:10px; border-radius:10px; background:#25d366; color:#fff; font-weight:600; text-decoration:none; font-size:.95rem; }
   .wa:hover { background:#1ebe5b; }
   .wa.consulta { background:#888; }
-  .card img { cursor:zoom-in; }
+  #msg { text-align:center; color:var(--muted); padding:30px 16px; }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; padding-bottom:24px; }
+
+  /* Visor de imágenes */
   #visor { position:fixed; inset:0; background:rgba(0,0,0,.88); display:none; align-items:center; justify-content:center; z-index:100; padding:16px; cursor:zoom-out; flex-direction:column; gap:12px; }
   #visor.abierto { display:flex; }
   #visor img { max-width:100%; max-height:85vh; object-fit:contain; border-radius:8px; background:#222; }
   #visor span { color:#fff; font-weight:600; text-align:center; }
   #visor .cerrar { position:absolute; top:12px; right:16px; color:#fff; font-size:2rem; line-height:1; }
-  #msg { text-align:center; color:var(--muted); padding:30px 16px; }
-  footer { text-align:center; color:var(--muted); font-size:.8rem; padding-bottom:24px; }
 </style>
 </head>
 <body>
@@ -42,41 +67,78 @@
   <p id="updated"></p>
 </header>
 
-<div class="toolbar">
-  <input id="search" type="search" placeholder="Buscar juguete...">
+<div class="wrap">
+  <div id="promos"></div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Buscar juguete...">
+  </div>
+
+  <!-- Portada: categorías -->
+  <h2 id="titulo-home">¿Para quién es el juguete?</h2>
+  <div id="categorias"></div>
+
+  <!-- Lista de juguetes de una categoría -->
+  <div id="barra" style="display:none">
+    <a href="#">← Volver</a>
+    <h2 id="titulo-cat"></h2>
+  </div>
+  <div id="msg" style="display:none"></div>
+  <div id="grid"></div>
 </div>
 
-<div id="msg">Cargando...</div>
-<div id="grid"></div>
+<footer>Precios y disponibilidad sujetos a cambio.</footer>
 
 <div id="visor" aria-hidden="true">
   <div class="cerrar">&times;</div>
   <img id="visor-img" alt="">
   <span id="visor-nombre"></span>
 </div>
-<footer>Precios y stock sujetos a cambio.</footer>
 
 <script>
 /* ============ CONFIGURACIÓN ============ */
-// Pega aquí el enlace CSV de tu Google Sheet publicado (ver instrucciones).
+// Pega aquí el enlace CSV de tu Google Sheet publicado.
 // Si lo dejas vacío, se muestran datos de ejemplo.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRG9NWMtGVtwYxGd2BHQs4T4yjnULWcPEXW8tGsXwXz_JTmLYTRL22ao8x4KluZHrH_ijxS3kP_YCk-/pub?gid=0&single=true&output=csv";
 
 // Tu número de WhatsApp con código de país y SIN "+" ni espacios.
-// Perú = 51, así que 999 888 777 queda como "51999888777".
 const WHATSAPP_NUMERO = "51955609788";
 
 const MONEDA = "S/";          // Cambia a "$", "€", etc.
-const STOCK_BAJO = 3;         // Avisa "Quedan pocos" si hay esta cantidad o menos
+const STOCK_BAJO = 3;         // Muestra "¡Quedan pocos!" si hay esta cantidad o menos
 
+// Categorías de la portada. El "nombre" debe ser igual al que escribes
+// en la columna "categoria" de tu hoja (no importan mayúsculas ni tildes).
+// "imagen": enlace de Google Drive (compartir) o ruta como "img/nino.jpg".
+// Si la dejas vacía se muestra el emoji.
+const CATEGORIAS = [
+  { nombre: "Niño",     imagen: "", emoji: "🚗" },
+  { nombre: "Niña",     imagen: "", emoji: "🧸" },
+  { nombre: "Familiar", imagen: "", emoji: "🎲" },
+  { nombre: "+18",      imagen: "", emoji: "🔞" },
+];
+
+// Avisos de ejemplo (solo se usan si no hay hoja conectada)
+const DEMO_PROMOS = ["🎄 Promociones de Navidad: pregunta por nuestros combos"];
 const DEMO = [
-  { nombre: "Carro de bomberos", precio: 25, cantidad: 8, imagen: "" },
-  { nombre: "Muñeca articulada", precio: 40, cantidad: 3, imagen: "" },
-  { nombre: "Bloques de construcción", precio: 55.5, cantidad: 0, imagen: "" },
+  { nombre: "Carro de bomberos", precio: 25, cantidad: 8, categoria: "Niño", imagen: "", promocion: "2 x S/ 45" },
+  { nombre: "Muñeca articulada", precio: 40, cantidad: 3, categoria: "Niña", imagen: "", promocion: "" },
+  { nombre: "Bloques de construcción", precio: 55.5, cantidad: 0, categoria: "Niño; Niña", imagen: "", promocion: "" },
+  { nombre: "Juego de mesa familiar", precio: 30, cantidad: 10, categoria: "Familiar", imagen: "", promocion: "3 x S/ 80" },
 ];
 /* ======================================= */
 
 let productos = [];
+let promosGenerales = [];
+let cargaMsg = "Cargando...";
+
+// "Niño" -> "nino", "+18" -> "mas18"
+const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\+/g, "mas").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
 
 // Lector de CSV simple (soporta comillas y comas dentro de comillas)
 function parseCSV(text) {
@@ -98,54 +160,109 @@ function parseCSV(text) {
   return rows;
 }
 
-function csvToProductos(text) {
-  const rows = parseCSV(text).filter(r => r.some(x => x.trim() !== ""));
-  const head = rows.shift().map(h => h.trim().toLowerCase());
-  const idx = n => head.indexOf(n);
-  return rows.map(r => ({
-    nombre: (r[idx("nombre")] || "").trim(),
-    precio: parseFloat((r[idx("precio")] || "0").replace(",", ".")) || 0,
-    cantidad: parseInt(r[idx("cantidad")] || "0", 10) || 0,
-    imagen: arreglarImagen((r[idx("imagen")] || "").trim()),
-  })).filter(p => p.nombre);
-}
-
 // Convierte enlaces de "compartir" de Google Drive en enlaces directos a la imagen.
-// Otros enlaces o rutas (como img/carro.jpg) se dejan igual.
 function arreglarImagen(url) {
   const m = url.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/) || url.match(/drive\.google\.com\/(?:open|uc)\?(?:.*&)?id=([^&#]+)/);
   return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : url;
 }
 
-function esc(s) {
-  return s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+function prepararProducto(p) {
+  return {
+    nombre: p.nombre,
+    precio: p.precio,
+    cantidad: p.cantidad,
+    imagen: arreglarImagen(p.imagen || ""),
+    promocion: (p.promocion || "").trim(),
+    categorias: (p.categoria || "").split(/[;|,\/]/).map(slug).filter(Boolean),
+  };
+}
+
+function csvToDatos(text) {
+  const rows = parseCSV(text).filter(r => r.some(x => x.trim() !== ""));
+  const head = rows.shift().map(h => h.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase());
+  const get = (r, n) => (r[head.indexOf(n)] || "").trim();
+  const prods = [], promos = [];
+  rows.forEach(r => {
+    const nombre = get(r, "nombre");
+    if (!nombre) return;
+    // Una fila con nombre "PROMO" es un aviso general (texto en la columna promocion)
+    if (["promo", "promos", "promocion"].includes(slug(nombre))) {
+      const t = get(r, "promocion"); if (t) promos.push(t);
+      return;
+    }
+    prods.push(prepararProducto({
+      nombre,
+      precio: parseFloat(get(r, "precio").replace(",", ".")) || 0,
+      cantidad: parseInt(get(r, "cantidad"), 10) || 0,
+      categoria: get(r, "categoria"),
+      imagen: get(r, "imagen"),
+      promocion: get(r, "promocion"),
+    }));
+  });
+  return { prods, promos };
+}
+
+/* ---------- Dibujo de la página ---------- */
+function renderPromos() {
+  document.getElementById("promos").innerHTML =
+    promosGenerales.map(t => `<div class="aviso">${esc(t)}</div>`).join("");
+}
+
+function renderCategorias() {
+  document.getElementById("categorias").innerHTML = CATEGORIAS.map(c => {
+    const img = c.imagen
+      ? `<img src="${esc(arreglarImagen(c.imagen))}" alt="${esc(c.nombre)}" loading="lazy">`
+      : `<div class="emoji">${c.emoji || "🧸"}</div>`;
+    return `<a class="tile" href="#${slug(c.nombre)}">${img}<span>${esc(c.nombre)}</span></a>`;
+  }).join("");
 }
 
 function render() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const cat = CATEGORIAS.find(c => slug(c.nombre) === hash);
   const q = document.getElementById("search").value.trim().toLowerCase();
-  const lista = productos.filter(p => p.nombre.toLowerCase().includes(q));
+  const verProductos = !!(cat || q);
+
+  document.getElementById("titulo-home").style.display = verProductos ? "none" : "block";
+  document.getElementById("categorias").style.display = verProductos ? "none" : "grid";
+  document.getElementById("barra").style.display = cat ? "flex" : "none";
+  if (cat) document.getElementById("titulo-cat").textContent = cat.nombre;
+
   const grid = document.getElementById("grid");
   const msg = document.getElementById("msg");
-  msg.style.display = lista.length ? "none" : "block";
-  if (!lista.length) msg.textContent = "No se encontraron juguetes.";
+  if (!verProductos) { grid.innerHTML = ""; msg.style.display = "none"; return; }
+
+  const lista = productos.filter(p =>
+    (!cat || p.categorias.includes(slug(cat.nombre))) && p.nombre.toLowerCase().includes(q));
+
+  const texto = cargaMsg || (lista.length ? "" : "No se encontraron juguetes.");
+  msg.textContent = texto;
+  msg.style.display = texto ? "block" : "none";
 
   grid.innerHTML = lista.map(p => {
-    let estado = `<span class="stock ok">Disponible: ${p.cantidad} unid.</span>`;
-    if (p.cantidad <= 0) estado = `<span class="stock out">Agotado</span>`;
-    else if (p.cantidad <= STOCK_BAJO) estado = `<span class="stock low">¡Quedan pocos! (${p.cantidad})</span>`;
+    const agotado = p.cantidad <= 0;
+    let estado = `<span class="stock ok">Disponible</span>`;
+    if (agotado) estado = `<span class="stock out">Agotado</span>`;
+    else if (p.cantidad <= STOCK_BAJO) estado = `<span class="stock low">¡Quedan pocos!</span>`;
+
     const img = p.imagen
       ? `<img src="${esc(p.imagen)}" data-full="${esc(p.imagen.replace("sz=w800", "sz=w1600"))}" alt="${esc(p.nombre)}" loading="lazy">`
       : `<div class="noimg">🧸</div>`;
-    const agotado = p.cantidad <= 0;
-    const texto = agotado
+
+    const promo = p.promocion ? `<div class="promo">🔥 ${esc(p.promocion)}</div>` : "";
+
+    const mensaje = agotado
       ? `Hola, ¿cuándo tendrán disponible el juguete "${p.nombre}"?`
-      : `Hola, me interesa el juguete "${p.nombre}" (${MONEDA} ${p.precio.toFixed(2)}). ¿Está disponible?`;
-    const wa = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
+      : `Hola, me interesa el juguete "${p.nombre}" (${MONEDA} ${p.precio.toFixed(2)}).` +
+        (p.promocion ? ` Vi la promoción: ${p.promocion}.` : "") + ` ¿Está disponible?`;
+    const wa = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
+
     return `<div class="card ${agotado ? "agotado" : ""}">
       ${img}
       <div class="body">
         <div class="name">${esc(p.nombre)}</div>
         <div class="price">${MONEDA} ${p.precio.toFixed(2)}</div>
+        ${promo}
         ${estado}
         <a class="wa ${agotado ? "consulta" : ""}" href="${wa}" target="_blank" rel="noopener">
           💬 ${agotado ? "Consultar disponibilidad" : "Pedir por WhatsApp"}
@@ -160,19 +277,23 @@ async function cargar() {
     if (SHEET_CSV_URL) {
       const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now());
       if (!res.ok) throw new Error("HTTP " + res.status);
-      productos = csvToProductos(await res.text());
+      const d = csvToDatos(await res.text());
+      productos = d.prods; promosGenerales = d.promos;
     } else {
-      productos = DEMO;
+      productos = DEMO.map(prepararProducto);
+      promosGenerales = DEMO_PROMOS;
       document.getElementById("updated").textContent = "(Datos de ejemplo)";
     }
-    render();
+    cargaMsg = "";
   } catch (e) {
-    document.getElementById("msg").textContent = "No se pudo cargar el catálogo. Intenta de nuevo más tarde.";
+    cargaMsg = "No se pudo cargar el catálogo. Intenta de nuevo más tarde.";
     console.error(e);
   }
+  renderPromos();
+  render();
 }
 
-// Visor: al tocar una imagen se abre en grande; tocar de nuevo o Esc la cierra.
+/* ---------- Visor de imágenes ---------- */
 const visor = document.getElementById("visor");
 document.getElementById("grid").addEventListener("click", e => {
   const img = e.target.closest(".card img");
@@ -184,7 +305,11 @@ document.getElementById("grid").addEventListener("click", e => {
 visor.addEventListener("click", () => visor.classList.remove("abierto"));
 document.addEventListener("keydown", e => { if (e.key === "Escape") visor.classList.remove("abierto"); });
 
+/* ---------- Inicio ---------- */
 document.getElementById("search").addEventListener("input", render);
+window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(); });
+renderCategorias();
+render();
 cargar();
 </script>
 </body>
